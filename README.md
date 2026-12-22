@@ -23,15 +23,18 @@ dotnet list RSOTransactionMicroServiceAPI.sln package --vulnerable --include-tra
 ### PoC verification (22 December 2026)
 
 - .NET SDK 7.0.410: NuGet restore succeeded; Release build succeeded with 0 errors and 11 warnings in unchanged C# files.
-- Resolved RestSharp version: `112.0.0`. NuGet's transitive vulnerability audit no longer listed RestSharp; it **did** report the following other high-severity findings, which are outside this RestSharp-only PoC:
+- Resolved RestSharp version: `112.0.0`. The initial audit no longer listed RestSharp but found five high-severity transitive issues. A second commit pins two compatible same-version-line security patches:
+  - `Npgsql` `7.0.6` → `7.0.7`, through Npgsql.EntityFrameworkCore.PostgreSQL `7.0.11`: [GHSA-x9vc-6hfv-hg8c](https://github.com/advisories/GHSA-x9vc-6hfv-hg8c).
+  - `System.Text.RegularExpressions` `4.3.0` → `4.3.1`, through Newtonsoft.Json and System.Xml.ReaderWriter: [GHSA-cmhx-cq75-c4mj](https://github.com/advisories/GHSA-cmhx-cq75-c4mj).
+- After both pins, restore, Release build and the loopback OpenAPI smoke test succeeded again with 0 errors and the same 11 warnings. The repeated NuGet audit no longer reported either patched package. These three high-severity findings remain:
 
-| Resolved transitive dependency | Advisory |
-| --- | --- |
-| Newtonsoft.Json `10.0.1` | [GHSA-5crp-9r3c-p9vr](https://github.com/advisories/GHSA-5crp-9r3c-p9vr) |
-| Npgsql `7.0.6` | [GHSA-x9vc-6hfv-hg8c](https://github.com/advisories/GHSA-x9vc-6hfv-hg8c) |
-| System.Text.Json `7.0.0` | [GHSA-hh2w-p6rv-4g7w](https://github.com/advisories/GHSA-hh2w-p6rv-4g7w) |
-| System.Text.RegularExpressions `4.3.0` | [GHSA-cmhx-cq75-c4mj](https://github.com/advisories/GHSA-cmhx-cq75-c4mj) |
-| YamlDotNet `11.2.1` | [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h) |
+| Resolved transitive dependency | Direct dependency path | First patched version / advisory |
+| --- | --- | --- |
+| Newtonsoft.Json `10.0.1` | NSwag.Core/Generation 13.20.0; NJsonSchema 10.9.0 | `13.0.1` [GHSA-5crp-9r3c-p9vr](https://github.com/advisories/GHSA-5crp-9r3c-p9vr) |
+| System.Text.Json `7.0.0` | Microsoft.Extensions.DependencyModel 7.0.0 | `8.0.4` [GHSA-hh2w-p6rv-4g7w](https://github.com/advisories/GHSA-hh2w-p6rv-4g7w) |
+| YamlDotNet `11.2.1` | NSwag.Core.Yaml 13.20.0; NJsonSchema.Yaml 10.9.0 | `18.1.2` [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h) |
+
+These remaining patches require crossing package major-version boundaries; address them with a separate supported .NET / NSwag migration and API, schema-generation and database integration tests. Do not treat this branch as production-security clearance.
 
 - Local startup and OpenAPI smoke test succeeded against loopback with a dummy connection string: Swagger UI returned HTTP 200 and `/transactions/api` and `/transactions/api/user/{id}` were present in the generated OpenAPI document.
 - A PostgreSQL-backed integration test could not be run in the test environment (Docker/PostgreSQL unavailable). No live service or database was contacted. The solution contains no automated test project.
