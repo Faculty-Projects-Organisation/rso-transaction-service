@@ -1,0 +1,18 @@
+name: .NET verification
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - master
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore RSOTransactionMicroServiceAPI.sln --locked-mode
+      - run: dotnet build RSOTransactionMicroServiceAPI.sln -c Release --no-restore
+      - run: dotnet test RSOTransactionMicroServiceAPI.sln -c Release --no-build
+      - run: dotnet list RSOTransactionMicroServiceAPI.sln package --vulnerable --include-transitive --no-restore

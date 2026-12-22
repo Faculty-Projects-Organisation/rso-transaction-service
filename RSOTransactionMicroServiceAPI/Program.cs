@@ -69,7 +69,7 @@ app.UseCors("AllowClient");
 
 app.MapCarter();
 app.UseOpenApi();
-app.UseSwaggerUi3(options =>
+app.UseSwaggerUi(options =>
 {
     options.Path = "/openapi";
     options.TagsSorter = "Transactions";
@@ -87,3 +87,7 @@ app.UseEndpoints(endpoints =>
 app.UseSerilogRequestLogging();
 
 app.Run();
+
+
+// Public marker for WebApplicationFactory integration tests.
+public partial class Program { }

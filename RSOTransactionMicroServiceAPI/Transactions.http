@@ -1,0 +1,26 @@
+# Local disposable database/profile only; do not set a deployed endpoint here.
+@host = http://localhost:5023
+
+### API description
+GET {{host}}/swagger/v1/swagger.json
+
+### Existing transactions
+GET {{host}}/transactions/api/
+
+### Create a transaction
+POST {{host}}/transactions/api/
+Content-Type: application/json
+
+{"sellerId":1,"buyerId":2,"adId":3,"priceActual":10}
+
+### Lookup transaction by user
+GET {{host}}/transactions/api/user/1
+
+### Invalid user ID (400)
+GET {{host}}/transactions/api/user/not-an-id
+
+### Invalid JSON (400)
+POST {{host}}/transactions/api/
+Content-Type: application/json
+
+{"sellerId": "not-an-id"}
